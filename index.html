@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커플 궁합 밸런스게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a couples' party game on the TV of a dim private room
+   IDEA a two-seat quiz-show booth: each side has its own buttons, answers stay hidden until the reveal
+   PICTURE the question card over two player consoles; the result is a big heart that fills to the score
+   COLOUR berry-night ground, player 1 pink, player 2 butter yellow, mint for a match
+   TYPE Jua display + Gowun Dodum text
+   LAYOUT consoles left and right with the reveal in the middle; phone: stacked */
+:root{color-scheme:dark;--bg:#22101b;--panel:#341827;--panel2:#40203a;--ink:#fff3f6;--mute:#d8b6c6;--p1:#ff5c8a;--p2:#ffc93c;--ok:#47e0ad;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 'Gowun Dodum','Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow-x:clip}
+h1,h2,h3,.disp,.btn,button{font-family:'Jua','Malgun Gothic',sans-serif;font-weight:400}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:1600px;margin:0 auto;padding:clamp(16px,2.6vw,44px) max(16px,3vw)}
+.scr{display:none;flex:1;flex-direction:column;gap:clamp(14px,2.2vh,28px)}
+.scr.on{display:flex}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:'Jua',sans-serif;font-size:22px;color:var(--mute)}
+.brand b{color:var(--p1);font-weight:400}
+.btn{border:0;border-radius:999px;background:var(--p1);color:#2a0b18;font-size:clamp(20px,1.6vw,28px);padding:.55em 1.3em;min-height:48px;cursor:pointer;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{font-size:18px;padding:.4em 1em}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+kbd{font:14px/1 'Gowun Dodum',sans-serif;border:1.5px solid currentColor;border-radius:6px;padding:4px 7px;opacity:.75}
+/* intro */
+.intro{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,72px);align-items:center}
+.intro .logo{display:block;height:clamp(70px,12vh,140px);width:auto;margin-bottom:6px}
+.join{background:var(--panel);border-radius:28px;padding:clamp(18px,2vw,32px);display:flex;flex-direction:column;gap:12px}
+.join h3{font-size:clamp(24px,2.2vw,36px)}
+.join>p{margin:0;color:var(--mute)}
+.qrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);margin-top:6px}
+.qr{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.qr.s1{--c:var(--p1)}.qr.s2{--c:var(--p2)}
+.qbox{width:100%;max-width:min(260px,34vh);aspect-ratio:1;background:#fff;border-radius:18px;padding:8px;border:6px solid var(--c)}
+.qbox svg{width:100%;height:100%;display:block}
+.qbox .none{color:#4a3440;font-size:14px;display:grid;place-items:center;height:100%;text-align:center;line-height:1.4}
+.qr b{font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(20px,1.7vw,28px);color:var(--c)}
+.qr span{font-size:15px;color:var(--mute)}
+.qr span.on{color:var(--ok)}
+.m{font-size:13px;color:var(--mute);margin:0;overflow-wrap:anywhere}
+.intro h1{font-size:clamp(42px,6.2vw,96px)}
+.intro h1 span{color:var(--p1)}
+.lead{font-size:clamp(17px,1.5vw,24px);color:var(--mute);max-width:34em;margin:16px 0 24px}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.names label{display:block;font-size:15px;margin-bottom:6px}
+.names .l1{color:var(--p1)}.names .l2{color:var(--p2)}
+.names input{width:100%;font:18px 'Gowun Dodum',sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.keys{font-size:15px;color:var(--mute);margin:0 0 22px;display:flex;flex-wrap:wrap;gap:8px 18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.beat{transform-origin:200px 165px;animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}}
+/* question */
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.cur{background:var(--ink)}.dots i.y{background:var(--ok)}.dots i.n{background:var(--mute);opacity:.5}
+.qcard{text-align:center;padding:clamp(8px,2vh,24px) 0}
+.qn{font-family:'Jua',sans-serif;color:var(--mute);font-size:clamp(18px,1.6vw,26px)}
+.qcard h2{font-size:clamp(30px,4.2vw,66px);margin-top:6px}
+.board{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,16vw,280px) minmax(0,1fr);gap:clamp(12px,1.6vw,28px);align-items:stretch}
+.con{border-radius:28px;background:var(--panel);border:3px solid var(--line);padding:clamp(14px,1.8vw,28px);display:flex;flex-direction:column;gap:14px;transition:border-color .3s,box-shadow .3s}
+.con.p1{--c:var(--p1)}.con.p2{--c:var(--p2)}
+.who{display:flex;align-items:center;gap:10px;font-family:'Jua',sans-serif;font-size:clamp(20px,1.8vw,30px);color:var(--c)}
+.who i{width:16px;height:16px;border-radius:50%;background:var(--c)}
+.picks{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.picks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:3px solid var(--c);border-radius:20px;background:transparent;color:var(--ink);font-size:clamp(20px,2vw,34px);line-height:1.15;padding:.6em .5em;min-height:clamp(120px,24vh,260px);cursor:pointer;transition:background .15s,transform .1s}
+body.pad .picks kbd{display:none}
+.padset{flex:1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,72px);align-items:center}
+.padset svg{width:100%;max-height:56vh}
+.padset h2{font-size:clamp(36px,4.6vw,76px)}
+#pwho{font-family:'Jua',sans-serif;font-size:clamp(22px,2vw,32px);margin:0 0 10px}
+#knob,#kt{transition:transform .25s}
+.padst{font-size:15px;color:var(--ok);margin:0 0 10px}
+.picks button:hover{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.picks button:active{transform:scale(.98)}
+.picks .ab{color:var(--c);font-size:.8em}
+.picks kbd{color:var(--c)}
+.done,.rev{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.done .lock{font-family:'Jua',sans-serif;font-size:clamp(26px,2.6vw,44px);color:var(--c)}
+.done p{margin:0;color:var(--mute)}
+.rev .big{font-family:'Jua',sans-serif;font-size:clamp(30px,3.4vw,58px);line-height:1.1}
+.rev .ab{font-family:'Jua',sans-serif;width:clamp(48px,4vw,68px);height:clamp(48px,4vw,68px);border-radius:50%;background:var(--c);color:#2a0b18;display:grid;place-items:center;font-size:clamp(24px,2vw,36px)}
+.con.locked .picks,.con.shown .picks,.con.shown .done{display:none}
+.con.locked .done,.con.shown .rev{display:flex}
+.con.match{border-color:var(--ok);box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 25%,transparent)}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.mid .vs{font-family:'Jua',sans-serif;font-size:clamp(40px,4vw,72px);color:var(--mute)}
+.mid .verdict{font-family:'Jua',sans-serif;font-size:clamp(28px,2.6vw,46px);line-height:1.1}
+.mid .verdict.y{color:var(--ok)}.mid .verdict.n{color:var(--mute)}
+.mid svg{width:clamp(64px,6vw,110px)}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+/* result */
+.res{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,72px);align-items:center}
+.hf{position:relative}
+.hf svg{width:100%;max-height:64vh;display:block}
+.fill{transition:transform 1.4s cubic-bezier(.3,.9,.3,1)}
+.score{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:8%}
+.score b{font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(64px,9vw,150px);line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.score b small{font-size:.35em}
+.pair{font-family:'Jua',sans-serif;font-size:clamp(20px,1.8vw,30px);margin:0 0 8px}
+.pair .a{color:var(--p1)}.pair .b{color:var(--p2)}
+.rtxt h2{font-size:clamp(44px,5.4vw,90px);color:var(--ok)}
+.rtxt .desc{font-size:clamp(18px,1.6vw,26px);margin:14px 0 6px}
+.rtxt .stat{color:var(--mute);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chips span{border:1.5px solid var(--ok);color:var(--ok);border-radius:999px;padding:4px 12px;font-size:15px}
+/* recommend */
+.rh{font-size:clamp(30px,3.4vw,56px)}
+.rh .a{color:var(--p1)}.rh .b{color:var(--p2)}
+.rec{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"course dinner here" "course talk talk";gap:clamp(12px,1.4vw,24px)}
+.card{background:var(--panel);border-radius:24px;padding:clamp(16px,1.8vw,30px);border-top:6px solid var(--k)}
+.card h3{font-size:clamp(20px,1.7vw,28px);color:var(--k);margin-bottom:12px}
+.course{grid-area:course;--k:var(--p1)}.dinner{grid-area:dinner;--k:var(--p2)}.here{grid-area:here;--k:var(--ok)}.talk{grid-area:talk;--k:#ff9a6b}
+.card .big{font-family:'Jua',sans-serif;font-size:clamp(28px,2.6vw,46px);line-height:1.1;margin:0 0 6px}
+.card p{margin:0 0 8px}
+.card .m{color:var(--mute);font-size:15px}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.tl li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;align-items:start;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.tl li:last-child{border:0;padding:0}
+.tl .t{font-family:'Jua',sans-serif;color:var(--p1);font-size:clamp(18px,1.5vw,24px);white-space:nowrap}
+.tl b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(20px,1.8vw,30px);line-height:1.15}
+.tl small{color:var(--mute);font-size:15px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:clamp(16px,1.3vw,20px)}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-family:'Jua',sans-serif;font-size:1.12em}
+.talk ul{margin:0 0 12px;padding-left:1.2em;display:grid;gap:6px;font-size:clamp(16px,1.3vw,20px)}
+.mission{font-family:'Jua',sans-serif;font-size:clamp(18px,1.5vw,24px);background:var(--panel2);border-radius:14px;padding:10px 14px}
+@media(max-width:900px){.rec{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"dinner here" "course course" "talk talk"}.intro,.res,.padset{grid-template-columns:minmax(0,1fr)}.padset svg{max-height:30vh}.hf svg{max-height:34vh}.join{order:2}}
+@media(max-width:640px){.board{grid-template-columns:minmax(0,1fr)}.rec{grid-template-columns:minmax(0,1fr);grid-template-areas:"dinner" "here" "course" "talk"}.names{grid-template-columns:minmax(0,1fr)}.keys{display:none}.picks kbd{display:none}}
+@media(prefers-reduced-motion:reduce){.beat,.pop{animation:none}.fill,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="scr on" id="s-intro">
+  <div class="bar"><span class="brand"><b>벌툰</b> 허니박스 · 커플 게임</span><button class="btn ghost sm" id="fs">전체화면</button></div>
+  <div class="intro">
+    <div class="join">
+      <h3>휴대폰으로 참여하기</h3>
+      <p>각자 자기 자리 QR을 찍으면 휴대폰이 리모컨이 돼요. 답을 몰래 고를 수 있어요.</p>
+      <div class="qrs">
+        <div class="qr s1"><div class="qbox" id="qr0"></div><b>왼쪽 자리</b><span id="qs0">연결 대기 중</span></div>
+        <div class="qr s2"><div class="qbox" id="qr1"></div><b>오른쪽 자리</b><span id="qs1">연결 대기 중</span></div>
+      </div>
+      <p class="m" id="qurl"></p>
+    </div>
+    <div>
+    <svg class="logo" viewBox="0 0 400 330" role="img" aria-label="A와 B 말풍선이 겹친 자리에 하트">
+      <defs><clipPath id="cl"><circle cx="150" cy="150" r="115"/></clipPath></defs>
+      <path d="M70 240 L50 300 L118 258 Z" fill="#ff5c8a"/>
+      <path d="M330 262 L352 318 L284 280 Z" fill="#ffc93c"/>
+      <circle cx="150" cy="150" r="115" fill="#ff5c8a"/>
+      <circle cx="250" cy="175" r="115" fill="#ffc93c"/>
+      <circle cx="250" cy="175" r="115" fill="#fff3f6" clip-path="url(#cl)"/>
+      <text x="88" y="150" font-family="Jua,sans-serif" font-size="88" fill="#2a0b18" text-anchor="middle">A</text>
+      <text x="314" y="215" font-family="Jua,sans-serif" font-size="88" fill="#2a0b18" text-anchor="middle">B</text>
+      <g class="beat"><path d="M200 196 C176 178 160 164 160 146 C160 133 170 124 181 124 C190 124 197 129 200 136 C203 129 210 124 219 124 C230 124 240 133 240 146 C240 164 224 178 200 196 Z" fill="#ff5c8a"/></g>
+    </svg>
+      <h1>우리 둘,<br><span>얼마나 통할까?</span></h1>
+      <p class="lead">같은 질문에 각자 몰래 고르고, 답이 같으면 통한 거예요. 12문제 뒤엔 궁합 점수와 둘에게 맞는 저녁 메뉴, 데이트 코스를 추천해 드려요.</p>
+      <div class="names">
+        <div><label class="l1" for="n1">왼쪽 자리 닉네임</label><input id="n1" maxlength="8" placeholder="예: 민트초코" autocomplete="off"></div>
+        <div><label class="l2" for="n2">오른쪽 자리 닉네임</label><input id="n2" maxlength="8" placeholder="예: 반민초" autocomplete="off"></div>
+      </div>
+      <p class="padst" id="padst"></p>
+      <p class="keys" id="keys"><span>왼쪽 사람 <kbd>A</kbd> <kbd>S</kbd></span><span>오른쪽 사람 <kbd>K</kbd> <kbd>L</kbd></span><span>마우스로 눌러도 돼요</span></p>
+      <div class="row"><button class="btn" id="go">게임 시작</button><button class="btn ghost" id="padgo">컨트롤러 설정</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="scr" id="s-pad">
+  <div class="bar"><span class="brand"><b>벌툰</b> 컨트롤러 설정</span><button class="btn ghost sm" data-home>처음으로</button></div>
+  <div class="padset">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      <circle cx="150" cy="150" r="125" fill="#341827" stroke="rgba(255,255,255,.14)" stroke-width="6"/>
+      <circle cx="150" cy="150" r="62" fill="#22101b"/>
+      <circle id="knob" cx="150" cy="150" r="54" fill="#ff5c8a"/>
+      <text id="kt" x="150" y="168" font-family="Jua,sans-serif" font-size="52" fill="#2a0b18" text-anchor="middle">A</text>
+    </svg>
+    <div>
+      <p id="pwho"></p>
+      <h2 id="pmsg"></h2>
+      <p class="lead" id="psub"></p>
+      <div class="dots" id="pdots"></div>
+      <div class="row" style="margin-top:22px"><button class="btn ghost" data-home>키보드·마우스로 할게요</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="scr" id="s-q">
+  <div class="bar"><span class="brand"><b>벌툰</b> 커플 궁합 밸런스게임</span><div class="dots" id="dots"></div><button class="btn ghost sm" data-home>처음으로</button></div>
+  <div class="qcard"><div class="qn" id="qn">Q1</div><h2 id="qt"></h2></div>
+  <div class="board">
+    <div class="con p1" id="c0">
+      <div class="who"><i></i><span class="nm"></span></div>
+      <div class="picks"><button data-p="0" data-o="0"><span class="ab">◀ A</span><span class="opt"></span><kbd>A</kbd></button><button data-p="0" data-o="1"><span class="ab">B ▶</span><span class="opt"></span><kbd>S</kbd></button></div>
+      <div class="done"><div class="lock">선택 완료!</div><p>상대방 선택을 기다리는 중</p></div>
+      <div class="rev"><div class="ab"></div><div class="big"></div></div>
+    </div>
+    <div class="mid" id="mid"></div>
+    <div class="con p2" id="c1">
+      <div class="who"><i></i><span class="nm"></span></div>
+      <div class="picks"><button data-p="1" data-o="0"><span class="ab">◀ A</span><span class="opt"></span><kbd>K</kbd></button><button data-p="1" data-o="1"><span class="ab">B ▶</span><span class="opt"></span><kbd>L</kbd></button></div>
+      <div class="done"><div class="lock">선택 완료!</div><p>상대방 선택을 기다리는 중</p></div>
+      <div class="rev"><div class="ab"></div><div class="big"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scr" id="s-r">
+  <div class="bar"><span class="brand"><b>벌툰</b> 커플 궁합 결과</span><button class="btn ghost sm" data-home>처음으로</button></div>
+  <div class="res">
+    <div class="hf">
+      <svg viewBox="0 0 220 200" aria-hidden="true">
+        <defs><clipPath id="hc"><path id="hp" d="M110 192 C46 142 6 108 6 62 C6 30 32 6 64 6 C86 6 102 18 110 36 C118 18 134 6 156 6 C188 6 214 30 214 62 C214 108 174 142 110 192 Z"/></clipPath></defs>
+        <use href="#hp" fill="#341827"/>
+        <g clip-path="url(#hc)"><rect class="fill" id="hfill" x="0" y="0" width="220" height="200" fill="#ff5c8a" style="transform:translateY(200px)"/></g>
+        <use href="#hp" fill="none" stroke="#fff3f6" stroke-width="4"/>
+      </svg>
+      <div class="score"><b id="sc">0<small>점</small></b></div>
+    </div>
+    <div class="rtxt">
+      <p class="pair" id="pair"></p>
+      <h2 id="tier"></h2>
+      <p class="desc" id="tdesc"></p>
+      <p class="stat" id="stat"></p>
+      <div class="chips" id="chips"></div>
+      <button class="btn" id="toRec">우리 맞춤 데이트 추천 받기</button>
+    </div>
+  </div>
+</section>
+
+<section class="scr" id="s-x">
+  <div class="bar"><span class="brand"><b>벌툰</b> 오늘의 커플 추천</span><div class="row"><button class="btn sm" id="again">다른 추천 보기</button><button class="btn ghost sm" data-home>처음으로</button></div></div>
+  <h2 class="rh" id="rh"></h2>
+  <div class="rec">
+    <article class="card course"><h3>오늘의 데이트 코스</h3><ol class="tl" id="course"></ol></article>
+    <article class="card dinner"><h3>오늘 저녁 메뉴</h3><p class="big" id="m1"></p><p id="m1d"></p><p class="m" id="mwhy"></p><p class="m" id="malt"></p></article>
+    <article class="card here"><h3>지금, 벌툰에서</h3><dl class="kv" id="here"></dl></article>
+    <article class="card talk"><h3>서로 다른 답, 오늘의 대화 주제</h3><ul id="talk"></ul><div class="mission" id="mission"></div></article>
+  </div>
+</section>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+/* ── 매장에서 바꿀 수 있는 설정 ── 매장 이름·간식 메뉴를 실제 메뉴에 맞게 고치면 됩니다 */
+const STORE={name:'벌툰',room:'허니박스',snacks:[['라면 & 김밥',['korean','soup']],['떡볶이',['spicy']],['와플 & 아이스크림',['sweet']],['팝콘 & 에이드',['chill','romance']],['감자튀김 & 치즈볼',['crispy']]]};
+
+/* 질문: 분류마다 4문제씩 무작위로 뽑아 12문제 */
+const O=(t,...g)=>({t,g});
+const Q={
+ food:[
+  {q:'오늘 저녁은 중식! 딱 하나만 고른다면?',a:O('짜장면','mild','chinese'),b:O('짬뽕','spicy','soup','chinese')},
+  {q:'탕수육 소스는?',a:O('부먹','crispy'),b:O('찍먹','crispy')},
+  {q:'메인 요리를 고른다면?',a:O('지글지글 고기','meat'),b:O('싱싱한 해산물','sea')},
+  {q:'추운 날 당기는 건?',a:O('뜨끈한 국물 요리','soup'),b:O('바삭한 튀김 요리','crispy')},
+  {q:'스트레스 받은 날엔?',a:O('아주 매운 음식','spicy'),b:O('아주 달달한 디저트','sweet')},
+  {q:'둘이 외식한다면?',a:O('든든한 한식','korean'),b:O('분위기 있는 양식','western','romance')},
+  {q:'야식 결승전!',a:O('치킨','crispy','korean'),b:O('피자','western')},
+  {q:'라면 끓일 때 면은?',a:O('꼬들꼬들하게','spicy'),b:O('푹 익혀서','mild')}],
+ date:[
+  {q:'쉬는 날 데이트는?',a:O('집콕하며 영화 보기','indoor','chill'),b:O('밖에서 신나게 놀기','outdoor','active')},
+  {q:'여행을 간다면?',a:O('탁 트인 바다','water','outdoor'),b:O('푸른 숲과 산','green','outdoor')},
+  {q:'데이트 계획은?',a:O('시간표까지 꼼꼼하게','plan'),b:O('발길 닿는 대로','spont')},
+  {q:'예쁜 곳에 가면?',a:O('사진 100장 남기기','photo'),b:O('눈으로 담고 즐기기','chill','quiet')},
+  {q:'데이트 시작 시간은?',a:O('아침 일찍부터','day'),b:O('해 질 무렵부터','night')},
+  {q:'가고 싶은 곳은?',a:O('요즘 뜨는 핫플','hot','photo'),b:O('우리만 아는 조용한 곳','quiet')}],
+ style:[
+  {q:'둘이 같이 볼 작품은?',a:O('설레는 로맨스','romance'),b:O('손에 땀 쥐는 스릴러','thrill')},
+  {q:'오늘 보고 싶은 건?',a:O('빵 터지는 코미디','comedy'),b:O('눈물 나는 감동','drama')},
+  {q:'빠져드는 세계관은?',a:O('판타지·무협','fantasy'),b:O('현실 공감 일상','daily')},
+  {q:'기념일에는?',a:O('깜짝 서프라이즈','romance'),b:O('같이 계획 세우기','plan')},
+  {q:'연락 스타일은?',a:O('자주, 짧게','comedy'),b:O('가끔, 길게','drama')},
+  {q:'다투고 나면?',a:O('바로 풀어야 잠이 온다','active'),b:O('하루 생각하고 차분히','quiet')}]
+};
+const M=(n,d,...g)=>({n,d,g});
+const MENUS=[M('마라탕 & 꿔바로우','얼얼한 국물에 바삭한 찹쌀 탕수육','spicy','soup','chinese','crispy'),M('짜장면 & 탕수육','실패 없는 중식 정석 조합','mild','chinese','crispy'),M('짬뽕 & 군만두','불맛 가득 얼큰한 해물 국물','spicy','soup','chinese','sea'),M('매운 닭갈비','철판에 볶고 마지막은 볶음밥','spicy','meat','korean'),M('삼겹살 & 된장찌개','고기 굽고 찌개로 마무리','meat','korean','soup'),M('감자탕','뼈 발라 먹는 재미, 뜨끈한 한 냄비','soup','meat','korean','spicy'),M('모둠 초밥','깔끔하고 가볍게, 대화하기 좋은 메뉴','sea','mild','quiet'),M('해물 칼국수','바지락 듬뿍, 시원한 국물','sea','soup','korean','mild'),M('크림 파스타 & 피자','분위기 내기 좋은 양식 세트','western','mild','romance'),M('토마토 해산물 파스타','새우·홍합 가득한 상큼한 파스타','western','sea'),M('스테이크','특별한 날 기분 내는 메뉴','western','meat','romance'),M('치킨 & 맥주','바삭한 치맥으로 수다 한판','crispy','korean','comedy'),M('떡볶이 & 모둠 튀김','매콤달콤 분식 한 상','spicy','crispy','korean','sweet'),M('수제버거 & 감자튀김','두툼한 패티에 바삭한 감자','western','meat','crispy'),M('쌀국수 & 짜조','진한 육수에 바삭한 춘권','soup','mild','crispy'),M('곱창전골','얼큰하게 끓여 먹는 진한 맛','spicy','soup','meat','night'),M('돈가스 & 우동','바삭한 돈가스와 따끈한 우동','crispy','mild','soup')];
+const ACTS=[M('공원·강변 산책','손잡고 천천히 걸으며 수다','outdoor','chill','green','night','quiet'),M('방탈출 카페','둘이 힘을 합쳐 60분 안에 탈출','indoor','active','thrill','plan'),M('코인노래방','서로의 18번으로 듀엣 도전','indoor','active','spont','comedy','night'),M('보드게임 카페','승부욕 폭발, 웃음 보장','indoor','chill','comedy'),M('전시회·팝업스토어','요즘 뜨는 전시에서 사진 남기기','indoor','photo','hot','plan','day'),M('오락실 & 볼링','인형뽑기 하나는 꼭 뽑아 오기','indoor','active','spont','hot','comedy'),M('바다·호숫가 드라이브','창문 열고 좋아하는 노래 틀기','outdoor','water','chill','night'),M('둘레길 걷기','가볍게 걷고 경치 좋은 곳에서 쉬기','outdoor','active','green','day'),M('네컷 사진 & 소품샵 투어','오늘 기념사진 한 장 남기기','photo','hot','spont','indoor'),M('야경 보이는 루프탑 카페','반짝이는 야경 보며 하루 마무리','night','photo','quiet','romance'),M('커플 공방 원데이 클래스','반지나 향수를 같이 만들기','indoor','plan','romance','quiet'),M('야시장·먹자골목 탐방','눈에 띄는 대로 하나씩 맛보기','outdoor','night','hot','spont'),M('클라이밍 체험','서로 응원하며 한 코스 완등','indoor','active','thrill'),M('조용한 북카페','각자 책 한 권, 가끔 눈 맞춤','indoor','quiet','chill','daily')];
+const GENRES={romance:['로맨스·순정 만화','로맨틱 코미디 영화'],thrill:['스릴러·추리 만화','반전 있는 스릴러 영화'],comedy:['개그·일상툰','웃음 터지는 코미디'],drama:['감동 휴먼 드라마 만화','눈물 쏙 감동 영화'],fantasy:['판타지·무협 만화','스케일 큰 판타지·액션'],daily:['현실 공감 연애툰','잔잔한 일상 드라마']};
+const LABEL={spicy:'매운맛',mild:'순한맛',soup:'국물',crispy:'바삭함',meat:'고기',sea:'해산물',korean:'한식',western:'양식',chinese:'중식',sweet:'달달함'};
+const MISSIONS=['오늘 코스 중 한 곳에서 커플 셀카 한 장 찍기','서로의 첫인상을 한 문장으로 말해 주기','다음 데이트 날짜를 지금 같이 정하기','요즘 고마웠던 일 하나씩 말해 주기','오늘 저녁은 서로 상대 메뉴를 골라 주기','오늘 찍은 사진 중 베스트 컷 하나 같이 고르기'];
+const TIERS=[[95,'소울메이트','말 안 해도 같은 걸 고르는 사이. 오늘 메뉴 고민은 1초면 끝나겠어요.'],[85,'찰떡궁합','취향이 거의 꼭 맞아요. 몇 개 다른 답이 오히려 재밌는 대화거리!'],[70,'티키타카 커플','통하는 건 확실하게, 다른 건 재밌게. 균형이 좋은 사이예요.'],[55,'밀당 커플','서로 다른 선택이 많아 알아 가는 재미가 큰 사이예요.'],[0,'반전 매력 커플','정반대라 더 끌리는 사이! 서로의 세계를 넓혀 주는 조합이에요.']];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qOf=k=>Q[k[0]][k[1]];
+const cons=[$('#c0'),$('#c1')];
+let S={screen:'intro',n1:'1P',n2:'2P',qs:[],ans:[],i:0,pick:[null,null]};
+let last=Date.now(),ac=null,revealAt=0,resultAt=0,mq=null,pt=0,lastRes=null,lastRec=null,phones=[null,null];
+
+function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function show(n){S.screen=n;for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id==='s-'+n);window.scrollTo(0,0);if(n==='intro')padStatus();pub()}
+function pairHTML(){return `<span class="a">${esc(S.n1)}</span> ♥ <span class="b">${esc(S.n2)}</span>`}
+const revealed=()=>S.ans.length>S.i;
+
+function newGame(){
+  S.n1=$('#n1').value.trim()||'1P';S.n2=$('#n2').value.trim()||'2P';
+  S.qs=shuffle(['food','date','style'].flatMap(c=>shuffle(Q[c].map((_,k)=>[c,k])).slice(0,4)));
+  S.ans=[];S.i=0;show('q');renderQ();
+}
+function renderDots(){$('#dots').innerHTML=S.qs.map((_,k)=>{const a=S.ans[k];return `<i class="${a?(a[0]===a[1]?'y':'n'):(k===S.i?'cur':'')}"></i>`}).join('')}
+function renderQ(){
+  const x=qOf(S.qs[S.i]);S.pick=[null,null];
+  $('#qn').textContent=`Q${S.i+1} / ${S.qs.length}`;$('#qt').textContent=x.q;
+  cons.forEach((c,p)=>{c.className='con p'+(p+1);c.querySelector('.nm').textContent=p?S.n2:S.n1;const o=c.querySelectorAll('.opt');o[0].textContent=x.a.t;o[1].textContent=x.b.t});
+  $('#mid').innerHTML='<div class="vs">VS</div>';renderDots();pub();
+}
+function choose(p,o){
+  if(S.screen!=='q'||revealed()||S.pick[p]!==null)return;
+  S.pick[p]=o;cons[p].classList.add('locked');beep(p?660:520,.12);pub();
+  if(S.pick[0]!==null&&S.pick[1]!==null){S.ans.push(S.pick.slice());setTimeout(paintReveal,350)}
+}
+function paintReveal(){
+  const x=qOf(S.qs[S.i]),a=S.ans[S.i],m=a[0]===a[1];
+  cons.forEach((c,p)=>{c.classList.remove('locked');c.classList.add('shown');c.classList.toggle('match',m);c.querySelector('.rev .ab').textContent='AB'[a[p]];c.querySelector('.rev .big').textContent=(a[p]?x.b:x.a).t});
+  const lastQ=S.i===S.qs.length-1;revealAt=Date.now();
+  $('#mid').innerHTML=(m?'<svg viewBox="0 0 40 36" class="pop"><path d="M20 34C8 25 1 19 1 11 1 5 6 1 11 1c4 0 7 2 9 6 2-4 5-6 9-6 5 0 10 4 10 10 0 8-7 14-19 23z" fill="#47e0ad"/></svg><div class="verdict y pop">통했다!</div>':'<div class="verdict n pop">엇갈렸다!</div>')+`<button class="btn" id="next">${lastQ?'결과 보기':'다음 질문'}</button>`;
+  $('#next').addEventListener('click',next);$('#next').focus({preventScroll:true});
+  if(m){beep(784,.15);setTimeout(()=>beep(1046,.25),140)}else beep(330,.25);
+  renderDots();pub();
+}
+function next(){if(S.screen!=='q'||!revealed())return;S.i++;if(S.i>=S.qs.length)result();else renderQ()}
+
+const matches=()=>S.ans.filter(a=>a[0]===a[1]).length;
+function result(){
+  show('r');resultAt=Date.now();const m=matches(),n=S.qs.length,score=40+Math.round(60*m/n),t=TIERS.find(t=>score>=t[0]);
+  $('#pair').innerHTML=pairHTML();$('#tier').textContent=t[1];$('#tdesc').textContent=t[2];
+  lastRes={score,tier:t[1],desc:t[2],m,n};pub();
+  $('#stat').textContent=`${n}문제 중 ${m}문제에서 같은 답을 골랐어요.`;
+  $('#chips').innerHTML=S.ans.map((a,k)=>a[0]===a[1]?`<span>♥ ${esc((a[0]?qOf(S.qs[k]).b:qOf(S.qs[k]).a).t)}</span>`:'').join('');
+  const fill=$('#hfill'),sc=$('#sc'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fill.style.transform='translateY(200px)';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.transform=`translateY(${200*(1-score/100)}px)`}));
+  const t0=performance.now(),dur=calm?0:1400;
+  const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1;sc.innerHTML=`${Math.round(score*k)}<small>점</small>`;if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+  setTimeout(()=>{beep(659,.15);setTimeout(()=>beep(880,.3),160)},dur);
+}
+
+function tally(){const t={};S.ans.forEach((a,k)=>{const x=qOf(S.qs[k]);a.forEach(o=>(o?x.b:x.a).g.forEach(g=>t[g]=(t[g]||0)+1))});return t}
+function best(list,t,n,skip=[]){return list.filter(i=>!skip.includes(i)).map(i=>({i,s:i.g.reduce((s,g)=>s+(t[g]||0),0)+Math.random()*1.5})).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.i)}
+function renderRec(){
+  const t=tally();
+  const [m1,m2,m3]=best(MENUS,t,3);
+  let [a1,a2]=best(ACTS,t,2);
+  if(a1.g.includes('night')&&!a2.g.includes('night'))[a1,a2]=[a2,a1];
+  const gk=Object.keys(GENRES).map(k=>[k,(t[k]||0)+Math.random()*.9]).sort((a,b)=>b[1]-a[1])[0][0],G=GENRES[gk];
+  const snack=best(STORE.snacks.map(([n,g])=>({n,g})),t,1)[0];
+  $('#rh').innerHTML=pairHTML()+'에게 딱 맞는 오늘';
+  const stops=[['지금',`${STORE.name} ${STORE.room}`,`${G[0]} 몇 권 보고 ${G[1]} 한 편`],['다음',a1.n,a1.d],['저녁',m1.n,m1.d],['마무리',a2.n,a2.d]];
+  $('#course').innerHTML=stops.map(s=>`<li><span class="t">${esc(s[0])}</span><div><b>${esc(s[1])}</b><small>${esc(s[2])}</small></div></li>`).join('');
+  $('#m1').textContent=m1.n;$('#m1d').textContent=m1.d+((t.sweet||0)>=2?' · 디저트는 달달한 케이크 카페로':'');
+  const why=m1.g.filter(g=>LABEL[g]&&t[g]).sort((a,b)=>t[b]-t[a]).slice(0,3).map(g=>LABEL[g]);
+  $('#mwhy').textContent=why.length?`둘의 선택에서 많이 나온 취향: ${why.join(' · ')}`:'둘 다 새로운 맛에 도전해 보기 좋은 메뉴';
+  $('#malt').textContent=`이것도 좋아요: ${m2.n}, ${m3.n}`;
+  $('#here').innerHTML=[['만화',G[0]],['넷플릭스',G[1]],['같이 먹을 간식',snack.n]].map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+  const diff=S.ans.map((a,k)=>[a,qOf(S.qs[k])]).filter(([a])=>a[0]!==a[1]);
+  $('#talk').innerHTML=diff.length?shuffle(diff).slice(0,3).map(([a,x])=>`<li>${esc(S.n1)}님은 <b>${esc((a[0]?x.b:x.a).t)}</b>, ${esc(S.n2)}님은 <b>${esc((a[1]?x.b:x.a).t)}</b>. 왜 그걸 골랐는지 이야기해 보세요.</li>`).join(''):'<li>모든 질문에서 같은 답! 오늘은 서로 칭찬 한 가지씩 해 주세요.</li>';
+  $('#mission').textContent='오늘의 커플 미션: '+MISSIONS[Math.floor(Math.random()*MISSIONS.length)];
+  lastRec={course:stops,menu:m1.n,menuD:$('#m1d').textContent,alt:[m2.n,m3.n],comic:G[0],ott:G[1],snack:snack.n,
+    talk:[...$('#talk').querySelectorAll('li')].map(li=>li.textContent),mission:$('#mission').textContent};
+  pub();
+}
+
+/* ── 휴대폰 리모컨 ──
+   TV 화면이 방(ROOM)을 열고, 자리마다 QR을 보여 줍니다. 휴대폰은 phone.html로 들어와 같은 방에 연결됩니다.
+   중계는 무료 공개 MQTT 서버를 씁니다. 손님 휴대폰이 열 주소(GitHub Pages)를 NET.base에 적으면 됩니다. */
+const NET={broker:'wss://broker.hivemq.com:8884/mqtt',base:''/* 예: 'https://아이디.github.io/bulltoon-couple/' */};
+const newId=()=>Math.random().toString(36).slice(2,8).padEnd(6,'0');
+let ROOM=newId();
+const topic=()=>`bulltoon-couple/${ROOM}`;
+function phoneURL(seat){
+  let base=NET.base;
+  if(!base&&/^(https?|file):$/.test(location.protocol))base=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+  return base?`${base}phone.html#${ROOM}-${seat}`:'';
+}
+function drawQR(){
+  [0,1].forEach(s=>{
+    const box=$('#qr'+s),url=phoneURL(s);
+    if(!url||!window.qrcode){box.innerHTML=`<div class="none">${window.qrcode?'GitHub Pages 주소를 설정하면<br>QR이 나타나요':'인터넷 연결이 필요해요'}</div>`;return}
+    const q=qrcode(0,'M');q.addData(url);q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});
+  });
+  $('#qurl').textContent=`방 코드 ${ROOM}`;phoneStatus();
+}
+function phoneStatus(){[0,1].forEach(s=>{const el=$('#qs'+s),p=phones[s];el.textContent=p?`${p.name||'휴대폰'} 연결됨`:'연결 대기 중';el.classList.toggle('on',!!p)})}
+function state(){
+  const st={screen:S.screen==='pad'?'intro':S.screen,n:[S.n1,S.n2],joined:phones.map(p=>!!p)};
+  if(st.screen==='intro')st.n=[$('#n1').value.trim(),$('#n2').value.trim()];
+  if(st.screen==='q'&&S.qs.length){const x=qOf(S.qs[S.i]);Object.assign(st,{i:S.i,total:S.qs.length,q:x.q,a:x.a.t,b:x.b.t,locked:S.pick.map(v=>v!==null)});if(revealed())st.rev=S.ans[S.i]}
+  if(st.screen==='r'||st.screen==='x')st.res=lastRes;
+  if(st.screen==='x')st.rec=lastRec;
+  return st;
+}
+function pub(){clearTimeout(pt);pt=setTimeout(()=>{if(mq&&mq.connected)mq.publish(topic()+'/down',JSON.stringify(state()))},60)}
+function onPhone(d){
+  const s=d.s;if(s!==0&&s!==1)return;last=Date.now();
+  if(d.t==='hello'){phones[s]=phones[s]||{name:''};phoneStatus();pub();return}
+  if(!phones[s])phones[s]={name:''};
+  if(d.t==='name'){const nm=String(d.name||'').trim().slice(0,8);phones[s].name=nm;if(S.screen==='intro')$('#n'+(s+1)).value=nm;phoneStatus();pub()}
+  else if(d.t==='start'){if(S.screen==='intro'||S.screen==='pad')newGame()}
+  else if(d.t==='pick'){if(S.screen==='q'&&!revealed())choose(s,d.o?1:0)}
+  else if(d.t==='next'){if(S.screen==='q'&&revealed())next();else if(S.screen==='r'){show('x');renderRec()}}
+  else if(d.t==='again'){if(S.screen==='x')renderRec()}
+  else if(d.t==='home'){show('intro')}
+}
+function newRoom(){
+  if(mq&&mq.connected)mq.unsubscribe(topic()+'/up');
+  ROOM=newId();phones=[null,null];drawQR();
+  if(mq&&mq.connected)mq.subscribe(topic()+'/up');
+}
+function net(){
+  drawQR();
+  if(!window.mqtt){$('#qurl').textContent='인터넷 연결이 없어 휴대폰 참여는 쉬고 있어요';return}
+  mq=mqtt.connect(NET.broker,{clientId:'tv-'+newId(),reconnectPeriod:3000,connectTimeout:8000});
+  mq.on('connect',()=>{mq.subscribe(topic()+'/up');pub()});
+  mq.on('message',(t,m)=>{if(t!==topic()+'/up')return;let d;try{d=JSON.parse(m.toString())}catch(e){return}onPhone(d)});
+}
+net();
+
+/* ── 닌텐도 스위치 컨트롤러(조이콘·프로콘) ──
+   PC에 블루투스로 연결하면 브라우저가 게임패드로 인식합니다.
+   처음 한 번 '컨트롤러 설정'에서 각자 스틱을 왼쪽·오른쪽으로 밀어 방향을 등록하면,
+   그 설정은 이 PC 브라우저에 저장됩니다. 등록한 방향 외의 버튼은 '시작·다음' 버튼입니다. */
+let PAD=null;try{PAD=JSON.parse(localStorage.getItem('bt-pad')||'null')}catch(e){}
+const STEPS=[[0,0],[0,1],[1,0],[1,1]],hats={},seen=new Set(),keysHTML=$('#keys').innerHTML;
+let setup=null,prev=new Set();
+const pads=()=>{try{return [...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean)}catch(e){return[]}};
+function padStatus(){
+  const n=pads().length,on=!!PAD&&n>0;
+  document.body.classList.toggle('pad',on);
+  $('#padst').textContent=n?`컨트롤러 ${n}개 연결됨 · ${PAD?'아무 버튼이나 누르면 시작해요':'처음 한 번 방향 설정이 필요해요'}`:'스위치 컨트롤러를 연결했다면 아무 버튼이나 한 번 눌러 주세요';
+  if(on)$('#keys').textContent='두 사람 모두 스틱을 ◀ 왼쪽으로 밀면 A, ▶ 오른쪽으로 밀면 B · 다른 버튼은 시작·다음';
+  else $('#keys').innerHTML=keysHTML;
+}
+function openSetup(){setup={step:0,keys:[]};show('pad');renderSetup()}
+function renderSetup(){
+  const [p,o]=STEPS[setup.step],w=$('#pwho'),c=p?'var(--p2)':'var(--p1)';
+  w.textContent=p?'오른쪽 자리 컨트롤러':'왼쪽 자리 컨트롤러';w.style.color=c;
+  $('#pmsg').textContent=`스틱을 ${o?'오른쪽':'왼쪽'}으로 한 번 밀어 주세요`;
+  $('#psub').textContent=`${o?'B':'A'} 답을 고르는 방향이에요. 스틱 대신 다른 버튼을 누르면 그 버튼이 ${o?'B':'A'}가 됩니다.`;
+  const dx=o?55:-55;$('#knob').style.transform=$('#kt').style.transform=`translateX(${dx}px)`;$('#knob').style.fill=c;$('#kt').textContent=o?'B':'A';
+  $('#pdots').innerHTML=STEPS.map((_,i)=>`<i class="${i<setup.step?'y':i===setup.step?'cur':''}"></i>`).join('');
+}
+function onPad(k){
+  last=Date.now();
+  if(S.screen==='pad'&&setup){
+    if(setup.keys.includes(k))return;
+    setup.keys.push(k);beep(520+setup.step*120,.12);
+    if(++setup.step<STEPS.length){renderSetup();return}
+    const s=setup.keys;PAD=[[s[0],s[1]],[s[2],s[3]]];setup=null;
+    try{localStorage.setItem('bt-pad',JSON.stringify(PAD))}catch(e){}
+    beep(880,.25);show('intro');return;
+  }
+  if(!PAD){if(S.screen==='intro')openSetup();return}
+  for(let p=0;p<2;p++)for(let o=0;o<2;o++)if(PAD[p][o]===k&&S.screen==='q'&&!revealed()){choose(p,o);return}
+  if(S.screen==='intro')newGame();
+  else if(S.screen==='q'&&revealed()&&Date.now()-revealAt>700)next();
+  else if(S.screen==='r'&&Date.now()-resultAt>1500){show('x');renderRec()}
+  else if(S.screen==='x')renderRec();
+}
+function poll(){
+  const now=new Set(),fresh=new Set();
+  for(const g of pads()){
+    if(!seen.has(g.index)){seen.add(g.index);fresh.add(String(g.index));padStatus()}
+    const h=hats[g.index]||(hats[g.index]=new Set());
+    g.buttons.forEach((b,i)=>{if(b.pressed)now.add(`${g.index}:b${i}`)});
+    g.axes.forEach((v,i)=>{
+      if(Math.abs(v)>1.05){h.add(i);return}
+      if(h.has(i)){now.add(`${g.index}:h${i}_${Math.round((v+1)*3.5)}`);return}
+      if(Math.abs(v)>.6)now.add(`${g.index}:a${i}${v>0?'+':'-'}`);
+    });
+  }
+  for(const k of now)if(!prev.has(k)&&!fresh.has(k.split(':')[0]))onPad(k);
+  prev=now;
+}
+if(navigator.getGamepads){addEventListener('gamepadconnected',padStatus);addEventListener('gamepaddisconnected',()=>{seen.clear();padStatus()});setInterval(poll,16)}
+padStatus();
+$('#padgo').addEventListener('click',openSetup);
+
+document.addEventListener('click',e=>{
+  last=Date.now();
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p!==undefined)choose(+b.dataset.p,+b.dataset.o);
+  else if(b.hasAttribute('data-home')){show('intro');$('#n1').focus({preventScroll:true})}
+});
+$('#go').addEventListener('click',newGame);
+$('#toRec').addEventListener('click',()=>{show('x');renderRec()});
+$('#again').addEventListener('click',renderRec);
+$('#fs').addEventListener('click',()=>{try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}});
+document.addEventListener('keydown',e=>{
+  last=Date.now();
+  if(e.target.tagName==='INPUT'){if(e.key==='Enter')newGame();return}
+  const map={KeyA:[0,0],KeyS:[0,1],KeyK:[1,0],KeyL:[1,1]};
+  if(S.screen==='q'&&map[e.code]){choose(...map[e.code]);e.preventDefault();return}
+  if(e.key==='Enter'||e.key===' '){
+    if(S.screen==='q'&&revealed()){next();e.preventDefault()}
+    else if(S.screen==='r'){show('x');renderRec();e.preventDefault()}
+  }
+});
+/* 3분 동안 아무 입력이 없으면 첫 화면으로 돌아가 다음 손님을 기다립니다 */
+setInterval(()=>{if(S.screen!=='intro'&&Date.now()-last>180000){$('#n1').value='';$('#n2').value='';newRoom();show('intro')}},10000);
+
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{
+  if(d&&['q','r','x'].includes(d.screen)&&Array.isArray(d.qs)&&d.qs.length){
+    S=Object.assign(S,d);
+    if(S.screen==='q'){renderQ();if(revealed())paintReveal();show('q')}
+    else if(S.screen==='r')result();
+    else{show('x');renderRec()}
+  }
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

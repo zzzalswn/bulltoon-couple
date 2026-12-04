@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22101b">
+<title>커플 궁합 리모컨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: the phone half of a couples' party game, held in one hand in a dim room
+   IDEA a personal answer buzzer: your seat colour, two huge buttons, nothing your partner can read over your shoulder
+   PICTURE the two answer pads filling the screen; afterwards the day's plan as a card to keep
+   COLOUR same berry-night ground as the TV; the seat colour (pink or yellow) leads the whole phone
+   TYPE Jua display + Gowun Dodum text
+   LAYOUT one column, thumb zone at the bottom, safe-area padding */
+:root{color-scheme:dark;--bg:#22101b;--panel:#341827;--panel2:#40203a;--ink:#fff3f6;--mute:#d8b6c6;--ok:#47e0ad;--line:rgba(255,255,255,.14);--c:#ff5c8a}
+body.s1{--c:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 'Gowun Dodum','Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.btn,.pad,.seat{font-family:'Jua','Malgun Gothic',sans-serif;font-weight:400}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.seat{display:inline-flex;align-items:center;gap:8px;color:var(--c);font-size:20px}
+.seat i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.brand{font-size:14px;color:var(--mute)}
+.scr{display:none;flex:1;flex-direction:column;gap:16px}
+.scr.on{display:flex}
+.grow{flex:1}
+.mute{color:var(--mute);margin:0}
+.btn{display:block;width:100%;border:0;border-radius:18px;background:var(--c);color:#2a0b18;font-size:22px;padding:16px;min-height:56px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input{width:100%;font:20px 'Gowun Dodum',sans-serif;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+label{display:block;color:var(--c);margin-bottom:8px}
+.big{font-size:clamp(32px,9vw,44px)}
+.card{background:var(--panel);border-radius:22px;padding:18px}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:15px;background:var(--panel2);color:var(--mute)}
+.pill.on{color:var(--ok)}
+.qn{color:var(--mute);font-family:'Jua',sans-serif;font-size:18px}
+.pads{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:14px;min-height:46vh}
+.pad{border:3px solid var(--c);border-radius:24px;background:transparent;color:var(--ink);font-size:clamp(26px,7.5vw,36px);line-height:1.15;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation}
+.pad small{font-size:.6em;color:var(--c)}
+.pad:active{background:color-mix(in srgb,var(--c) 25%,transparent)}
+.lockv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.lockv .big{color:var(--c)}
+.dot{width:110px;height:110px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-family:'Jua',sans-serif;font-size:56px;color:#2a0b18}
+.verdict{font-family:'Jua',sans-serif;font-size:clamp(40px,12vw,58px);text-align:center}
+.verdict.y{color:var(--ok)}.verdict.n{color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two .card{text-align:center}
+.two b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:22px;line-height:1.2;margin-top:4px}
+.score{font-family:'Jua',sans-serif;font-size:clamp(80px,26vw,120px);line-height:1;color:var(--c);text-align:center}
+.score small{font-size:.35em}
+.tier{color:var(--ok);text-align:center}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tl li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px}
+.tl .t{font-family:'Jua',sans-serif;color:var(--c);white-space:nowrap}
+.tl b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:20px;line-height:1.2}
+.tl small{color:var(--mute);font-size:14px}
+.card h3{font-size:20px;color:var(--c);margin-bottom:10px}
+.card ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-family:'Jua',sans-serif}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.spin{width:56px;height:56px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--c);animation:sp 1s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.spin,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><span class="seat" id="seat"><i></i><span id="seatName">자리 확인 중</span></span><span class="brand">벌툰 커플 궁합 리모컨</span></div>
+
+  <section class="scr on" id="v-wait0">
+    <div class="grow"></div>
+    <div class="spin"></div>
+    <h2 class="big" style="text-align:center">TV와 연결하는 중</h2>
+    <p class="mute" style="text-align:center" id="w0msg">잠시만 기다려 주세요.</p>
+    <div class="grow"></div>
+  </section>
+
+  <section class="scr" id="v-join">
+    <h1 class="big">반가워요!<br>닉네임을 알려 주세요</h1>
+    <p class="mute">TV 화면과 결과에 이 이름이 나와요.</p>
+    <div><label for="nm">내 닉네임</label><input id="nm" maxlength="8" placeholder="예: 민트초코" autocomplete="off" enterkeyhint="done"></div>
+    <div class="grow"></div>
+    <button class="btn" id="ready">준비 완료</button>
+  </section>
+
+  <section class="scr" id="v-lobby">
+    <h1 class="big"><span id="myName"></span>님,<br>준비 완료!</h1>
+    <div class="card"><p class="mute" style="margin-bottom:8px">상대방</p><span class="pill" id="partner">아직 연결 전</span></div>
+    <p class="mute">둘 다 준비되면 시작 버튼을 눌러 주세요. 질문은 TV와 이 화면에 함께 나오고, 답은 이 휴대폰으로 몰래 고르면 돼요.</p>
+    <div class="grow"></div>
+    <button class="btn" id="start">게임 시작</button>
+    <button class="btn ghost" id="rename">닉네임 바꾸기</button>
+  </section>
+
+  <section class="scr" id="v-q">
+    <div class="qn" id="qn"></div>
+    <h2 class="big" id="qt"></h2>
+    <div class="pads" id="pads">
+      <button class="pad" data-o="0"><small>A</small><span id="pa"></span></button>
+      <button class="pad" data-o="1"><small>B</small><span id="pb"></span></button>
+    </div>
+    <div class="lockv" id="locked" hidden>
+      <div class="dot" id="lockAB"></div>
+      <div class="big" id="lockTxt"></div>
+      <p class="mute" id="lockMsg">상대방이 고르는 중이에요. TV를 보세요!</p>
+    </div>
+    <div id="reveal" hidden>
+      <div class="verdict pop" id="verdict"></div>
+      <div class="two" style="margin:16px 0">
+        <div class="card"><span class="mute">나</span><b id="rMe"></b></div>
+        <div class="card"><span class="mute">상대방</span><b id="rYou"></b></div>
+      </div>
+      <button class="btn" id="next">다음 질문</button>
+    </div>
+  </section>
+
+  <section class="scr" id="v-res">
+    <div class="grow"></div>
+    <p class="mute" style="text-align:center" id="pair"></p>
+    <div class="score" id="score"></div>
+    <h1 class="big tier" id="tier"></h1>
+    <p style="text-align:center;margin:0" id="tdesc"></p>
+    <p class="mute" style="text-align:center" id="stat"></p>
+    <div class="grow"></div>
+    <button class="btn" id="toRec">우리 맞춤 데이트 추천 보기</button>
+  </section>
+
+  <section class="scr" id="v-rec">
+    <h1 class="big">오늘의 추천</h1>
+    <p class="mute" id="rSum"></p>
+    <div class="card"><h3>오늘 저녁 메뉴</h3><p class="big" style="font-family:Jua,sans-serif;font-size:30px;margin:0" id="menu"></p><p class="mute" id="menuD"></p><p class="mute" id="alt"></p></div>
+    <div class="card"><h3>데이트 코스</h3><ol class="tl" id="course"></ol></div>
+    <div class="card"><h3>지금, 벌툰에서</h3><dl class="kv" id="here"></dl></div>
+    <div class="card"><h3>오늘의 대화 주제</h3><ul id="talk"></ul><p style="margin:12px 0 0;font-family:Jua,sans-serif" id="mission"></p></div>
+    <p class="mute" style="text-align:center">이 화면을 캡처해 두면 오늘 데이트에 쓸 수 있어요.</p>
+    <div class="row"><button class="btn" id="again">다른 추천</button><button class="btn ghost" id="home">처음으로</button></div>
+  </section>
+
+  <section class="scr" id="v-err">
+    <div class="grow"></div>
+    <h1 class="big" style="text-align:center">TV를 찾을 수 없어요</h1>
+    <p class="mute" style="text-align:center" id="errMsg">TV 첫 화면에 있는 QR을 다시 찍어 주세요.</p>
+    <div class="grow"></div>
+    <button class="btn ghost" id="retry">다시 연결</button>
+  </section>
+</div>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+const BROKER='wss://broker.hivemq.com:8884/mqtt'; /* TV(index.html)의 NET.broker와 같아야 합니다 */
+const $=s=>document.querySelector(s);
+const [room,seatS]=location.hash.slice(1).split('-'),seat=+seatS;
+const ok=/^[a-z0-9]{6}$/.test(room||'')&&(seat===0||seat===1);
+const T=`bulltoon-couple/${room}`;
+let mq=null,st=null,myName='',named=false,picks={},lastRev=-1,heard=0,tmo=0;
+
+document.body.classList.toggle('s1',seat===1);
+$('#seatName').textContent=seat===1?'오른쪽 자리':'왼쪽 자리';
+
+function view(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id==='v-'+id);window.scrollTo(0,0)}
+function send(o){if(mq&&mq.connected)mq.publish(T+'/up',JSON.stringify(Object.assign({s:seat},o)))}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+function render(){
+  if(!st)return;
+  const sc=st.screen;
+  if(sc==='intro'){
+    const tvName=(st.n&&st.n[seat])||'';
+    if(!named){if(tvName&&!$('#nm').value)$('#nm').value=tvName;view('join');return}
+    $('#myName').textContent=myName||tvName||'우리';
+    const pj=st.joined&&st.joined[1-seat];
+    $('#partner').textContent=pj?`${(st.n&&st.n[1-seat])||'상대방'} 연결됨`:'아직 연결 전 (TV 키보드·컨트롤러로 해도 돼요)';
+    $('#partner').classList.toggle('on',!!pj);
+    view('lobby');return;
+  }
+  if(sc==='q'){
+    $('#qn').textContent=`Q${st.i+1} / ${st.total}`;$('#qt').textContent=st.q;$('#pa').textContent=st.a;$('#pb').textContent=st.b;
+    const mine=picks[st.i]!==undefined?picks[st.i]:null,locked=st.locked&&st.locked[seat];
+    const showPads=!st.rev&&mine===null&&!locked,showLock=!st.rev&&!showPads;
+    $('#pads').hidden=!showPads;$('#pads').style.display=showPads?'':'none';
+    $('#locked').hidden=!showLock;$('#locked').style.display=showLock?'':'none';
+    $('#reveal').hidden=!st.rev;
+    if(showLock){$('#lockAB').textContent=mine===null?'✓':'AB'[mine];$('#lockTxt').textContent=mine===null?'선택 완료!':(mine?st.b:st.a)}
+    if(st.rev){
+      const me=st.rev[seat],you=st.rev[1-seat],m=me===you;
+      $('#verdict').textContent=m?'통했다!':'엇갈렸다!';$('#verdict').className='verdict pop '+(m?'y':'n');
+      $('#rMe').textContent=me?st.b:st.a;$('#rYou').textContent=you?st.b:st.a;
+      $('#next').textContent=st.i===st.total-1?'결과 보기':'다음 질문';
+      if(lastRev!==st.i){lastRev=st.i;buzz(m?[80,60,80]:120)}
+    }
+    view('q');return;
+  }
+  if(sc==='r'&&st.res){
+    const r=st.res;
+    $('#pair').textContent=`${st.n[0]} ♥ ${st.n[1]}`;
+    $('#score').innerHTML=`${Number(r.score)||0}<small>점</small>`;
+    $('#tier').textContent=r.tier;$('#tdesc').textContent=r.desc;$('#stat').textContent=`${r.n}문제 중 ${r.m}문제에서 같은 답!`;
+    view('res');return;
+  }
+  if(sc==='x'&&st.rec){
+    const x=st.rec,r=st.res||{};
+    $('#rSum').textContent=`${st.n[0]} ♥ ${st.n[1]} · 궁합 ${r.score||''}점 ${r.tier||''}`;
+    $('#menu').textContent=x.menu;$('#menuD').textContent=x.menuD;$('#alt').textContent=`이것도 좋아요: ${x.alt.join(', ')}`;
+    const c=$('#course');c.textContent='';
+    x.course.forEach(s=>{const li=document.createElement('li'),t=document.createElement('span'),d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');t.className='t';t.textContent=s[0];b.textContent=s[1];sm.textContent=s[2];d.append(b,sm);li.append(t,d);c.append(li)});
+    const h=$('#here');h.textContent='';
+    [['만화',x.comic],['넷플릭스',x.ott],['같이 먹을 간식',x.snack]].forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;h.append(dt,dd)});
+    const tk=$('#talk');tk.textContent='';x.talk.forEach(s=>{const li=document.createElement('li');li.textContent=s;tk.append(li)});
+    $('#mission').textContent=x.mission;
+    view('rec');return;
+  }
+}
+
+function connect(){
+  if(!ok){$('#errMsg').textContent='QR 주소가 올바르지 않아요. TV 첫 화면의 QR을 다시 찍어 주세요.';view('err');return}
+  if(!window.mqtt){$('#errMsg').textContent='인터넷 연결을 확인한 뒤 다시 시도해 주세요.';view('err');return}
+  view('wait0');
+  if(mq){try{mq.end(true)}catch(e){}}
+  mq=mqtt.connect(BROKER,{clientId:'ph-'+room+'-'+seat+'-'+Math.random().toString(36).slice(2,6),reconnectPeriod:3000,connectTimeout:8000});
+  mq.on('connect',()=>{mq.subscribe(T+'/down',()=>{send({t:'hello'});if(named)send({t:'name',name:myName})});
+    clearTimeout(tmo);tmo=setTimeout(()=>{if(!heard){$('#errMsg').textContent='TV 화면이 꺼졌거나 새 게임이 시작됐어요. TV 첫 화면의 QR을 다시 찍어 주세요.';view('err')}},8000)});
+  mq.on('message',(t,m)=>{let d;try{d=JSON.parse(m.toString())}catch(e){return}
+    heard=Date.now();
+    if(st&&st.screen!=='q'&&d.screen==='q')picks={};
+    st=d;render()});
+}
+
+$('#ready').addEventListener('click',()=>{myName=$('#nm').value.trim().slice(0,8)||(seat?'2P':'1P');named=true;send({t:'name',name:myName});render()});
+$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#ready').click()});
+$('#rename').addEventListener('click',()=>{named=false;$('#nm').value=myName;view('join')});
+$('#start').addEventListener('click',()=>send({t:'start'}));
+$('#pads').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||!st||st.screen!=='q'||st.rev)return;const o=+b.dataset.o;picks[st.i]=o;buzz(40);send({t:'pick',o});render()});
+$('#next').addEventListener('click',()=>send({t:'next'}));
+$('#toRec').addEventListener('click',()=>send({t:'next'}));
+$('#again').addEventListener('click',()=>send({t:'again'}));
+$('#home').addEventListener('click',()=>send({t:'home'}));
+$('#retry').addEventListener('click',connect);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mq&&mq.connected)send({t:'hello'})});
+connect();
+}
+</script>
+</body>
+</html>
