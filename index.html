@@ -167,7 +167,7 @@ body.pad .picks kbd{display:none}
       <g class="beat"><path d="M200 196 C176 178 160 164 160 146 C160 133 170 124 181 124 C190 124 197 129 200 136 C203 129 210 124 219 124 C230 124 240 133 240 146 C240 164 224 178 200 196 Z" fill="#ff5c8a"/></g>
     </svg>
       <h1>우리 둘,<br><span>얼마나 통할까?</span></h1>
-      <p class="lead">같은 질문에 각자 몰래 고르고, 답이 같으면 통한 거예요. 12문제 뒤엔 궁합 점수와 둘에게 맞는 저녁 메뉴, 데이트 코스를 추천해 드려요.</p>
+      <p class="lead">같은 질문에 각자 몰래 고르고, 답이 같으면 통한 거예요. 12문제 뒤엔 궁합 점수와 둘에게 맞는 벌툰 메뉴, 데이트 코스를 추천해 드려요.</p>
       <div class="names">
         <div><label class="l1" for="n1">왼쪽 자리 닉네임</label><input id="n1" maxlength="8" placeholder="예: 민트초코" autocomplete="off"></div>
         <div><label class="l2" for="n2">오른쪽 자리 닉네임</label><input id="n2" maxlength="8" placeholder="예: 반민초" autocomplete="off"></div>
@@ -246,7 +246,7 @@ body.pad .picks kbd{display:none}
   <h2 class="rh" id="rh"></h2>
   <div class="rec">
     <article class="card course"><h3>오늘의 데이트 코스</h3><ol class="tl" id="course"></ol></article>
-    <article class="card dinner"><h3>오늘 저녁 메뉴</h3><p class="big" id="m1"></p><p id="m1d"></p><p class="m" id="mwhy"></p><p class="m" id="malt"></p></article>
+    <article class="card dinner"><h3>벌툰에서 같이 먹을 메뉴</h3><p class="big" id="m1"></p><p id="m1d"></p><p class="m" id="mwhy"></p><p class="m" id="malt"></p></article>
     <article class="card here"><h3>지금, 벌툰에서</h3><dl class="kv" id="here"></dl></article>
     <article class="card talk"><h3>서로 다른 답, 오늘의 대화 주제</h3><ul id="talk"></ul><div class="mission" id="mission"></div></article>
   </div>
@@ -257,8 +257,8 @@ body.pad .picks kbd{display:none}
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
-/* ── 매장에서 바꿀 수 있는 설정 ── 매장 이름·간식 메뉴를 실제 메뉴에 맞게 고치면 됩니다 */
-const STORE={name:'벌툰',room:'허니박스',snacks:[['라면 & 김밥',['korean','soup']],['떡볶이',['spicy']],['와플 & 아이스크림',['sweet']],['팝콘 & 에이드',['chill','romance']],['감자튀김 & 치즈볼',['crispy']]]};
+/* ── 매장에서 바꿀 수 있는 설정 ── 매장 이름과 벌툰 메뉴(아래 BT)를 실제 메뉴판에 맞게 고치면 됩니다 */
+const STORE={name:'벌툰',room:'허니박스'};
 
 /* 질문: 분류마다 4문제씩 무작위로 뽑아 12문제 */
 const O=(t,...g)=>({t,g});
@@ -288,11 +288,16 @@ const Q={
   {q:'다투고 나면?',a:O('바로 풀어야 잠이 온다','active'),b:O('하루 생각하고 차분히','quiet')}]
 };
 const M=(n,d,...g)=>({n,d,g});
-const MENUS=[M('마라탕 & 꿔바로우','얼얼한 국물에 바삭한 찹쌀 탕수육','spicy','soup','chinese','crispy'),M('짜장면 & 탕수육','실패 없는 중식 정석 조합','mild','chinese','crispy'),M('짬뽕 & 군만두','불맛 가득 얼큰한 해물 국물','spicy','soup','chinese','sea'),M('매운 닭갈비','철판에 볶고 마지막은 볶음밥','spicy','meat','korean'),M('삼겹살 & 된장찌개','고기 굽고 찌개로 마무리','meat','korean','soup'),M('감자탕','뼈 발라 먹는 재미, 뜨끈한 한 냄비','soup','meat','korean','spicy'),M('모둠 초밥','깔끔하고 가볍게, 대화하기 좋은 메뉴','sea','mild','quiet'),M('해물 칼국수','바지락 듬뿍, 시원한 국물','sea','soup','korean','mild'),M('크림 파스타 & 피자','분위기 내기 좋은 양식 세트','western','mild','romance'),M('토마토 해산물 파스타','새우·홍합 가득한 상큼한 파스타','western','sea'),M('스테이크','특별한 날 기분 내는 메뉴','western','meat','romance'),M('치킨 & 맥주','바삭한 치맥으로 수다 한판','crispy','korean','comedy'),M('떡볶이 & 모둠 튀김','매콤달콤 분식 한 상','spicy','crispy','korean','sweet'),M('수제버거 & 감자튀김','두툼한 패티에 바삭한 감자','western','meat','crispy'),M('쌀국수 & 짜조','진한 육수에 바삭한 춘권','soup','mild','crispy'),M('곱창전골','얼큰하게 끓여 먹는 진한 맛','spicy','soup','meat','night'),M('돈가스 & 우동','바삭한 돈가스와 따끈한 우동','crispy','mild','soup')];
+/* 벌툰 공식 메뉴판(beoltoon.co.kr/sub05) 기준. 매장마다 없는 메뉴는 지우면 됩니다. 태그는 질문 답과 맞춰 추천에 씁니다. */
+const BT={
+ meal:[M('단짠허니버터치킨','벌툰 대표 메뉴, 달콤짭짤한 허니버터 치킨','crispy','sweet','korean','meat'),M('촉촉 양념 치킨','달콤매콤한 순살 양념 치킨','crispy','sweet','spicy','korean'),M('오리지널 간장마늘 치킨','짭조름한 간장에 마늘 향 가득','crispy','mild','korean','meat'),M('바삭 후라이드 치킨','기본에 충실한 바삭한 치킨','crispy','mild','korean'),M('오리지널 떡볶이','벌툰 비법 레시피 매콤달콤 떡볶이','spicy','sweet','korean'),M('라볶이','떡볶이에 라면사리 듬뿍','spicy','korean','comedy'),M('로제 투움바 떡볶이','크림 로제에 불닭 한 스푼','spicy','western','romance'),M('베이컨 크림떡볶이','고소한 크림소스에 베이컨','mild','western','romance'),M('춘천 닭갈비 떡볶이','닭불고기 올린 푸짐한 떡볶이','spicy','meat','korean'),M('얼큰 마라탕','얼얼하고 뜨끈한 마라 국물','spicy','soup','chinese'),M('겉바속촉 꿔바로우','겉은 바삭, 속은 촉촉한 통등심','crispy','chinese','meat','sweet'),M('꿔바르르','짜장라면과 꿔바로우를 한 그릇에','chinese','crispy','mild','comedy'),M('불닭짜르치','불닭소스 짜장라면에 대패삼겹살','spicy','chinese','meat'),M('짜르치','소고기 짜장라면에 계란과 치즈','mild','chinese'),M('크림짬뽕라면','얼큰한 짬뽕에 부드러운 크림','soup','spicy','sea','chinese'),M('쿠지라이식 신계치','계란·치즈·우유로 끓인 꾸덕한 라면','soup','mild'),M('꼬치어묵우동','가쓰오 국물에 꼬치어묵','soup','mild','sea'),M('안동찜닭우동','간장 찜닭과 쫄깃한 우동','soup','meat','korean','mild'),M('경양식 등심왕돈까스','데미글라스 소스 왕돈까스','crispy','western','meat','romance'),M('크림에 빠진 까르보나라','베이컨 듬뿍 크림 스파게티','western','mild','romance'),M('바싹 직화불고기 듬뿍덮밥','불맛 입힌 직화 불고기 덮밥','meat','korean','mild'),M('치즈닭갈비덮밥','매콤한 닭갈비에 치즈 듬뿍','spicy','meat','korean'),M('불삼겹치즈덮밥','불닭소스 삼겹살에 치즈','spicy','meat'),M('안동찜닭덮밥','달짝지근한 간장 순살 찜닭','meat','korean','mild','sweet'),M('치킨마요덮밥','바삭 치킨에 간장마요 소스','crispy','mild','korean'),M('매콤 차돌깍두기 볶음밥','차돌박이와 깍두기의 매콤한 조합','spicy','meat','korean')],
+ side:[M('갈릭허니버터 프라이','허니버터 시즈닝 두툼한 감자튀김','crispy','sweet'),M('칠리갈릭 프라이','칠리소스 듬뿍 감자튀김','crispy','spicy'),M('더블치즈 나쵸','체다·모짜렐라 두 가지 치즈 나쵸','western','chill','thrill'),M('허니버터 팝콘','만화 보며 집어 먹기 좋은 달콤 팝콘','sweet','chill','romance'),M('오리지널 팝콘','영화관 그 맛, 넷플릭스 필수템','chill','comedy','thrill'),M('모듬튀김','야채·김말이·만두 튀김','crispy','korean','soup'),M('소떡소떡','소시지와 떡을 번갈아 한 꼬치','sweet','spicy','comedy'),M('춘천 양념 닭꼬치','양념치킨 소스 닭꼬치','spicy','meat'),M('치즈스틱','쭉 늘어나는 치즈','crispy','western','photo'),M('큭큭큭 너겟','한 입 쏙 치킨 너겟','crispy','comedy'),M('리얼허니브레드','꿀 듬뿍 벌툰 허니브레드','sweet','romance','photo'),M('초코바닐라브라우니','브라우니에 바닐라 아이스크림','sweet','romance','drama'),M('투니랜드츄러스','연유 올린 츄러스','sweet','comedy','spont'),M('브레드푸딩(돼지바 딸기)','초코와 딸기 올린 푸딩케이크','sweet','photo','hot'),M('브레드푸딩(달콤허니 망고)','망고잼 올린 푸딩케이크','sweet','chill','water')],
+ drink:[M('아메리카노','','plan','quiet','day','daily'),M('달달 연유라떼','','sweet','chill','daily'),M('카라멜마끼아또','','sweet','romance'),M('바닐라라떼','','mild','romance','quiet'),M('자바칩 초코프라페','','sweet','active','comedy'),M('쿠앤크 프라페','','sweet','comedy','spont'),M('딸기요거트 스무디','','photo','romance','hot'),M('망고요거트 스무디','','outdoor','water','fantasy'),M('청포도 에이드','','green','active','outdoor'),M('레몬 에이드','','spicy','active','thrill'),M('복숭아 아이스티','','chill','daily','day'),M('핑크말차라떼','','photo','hot','romance'),M('얼그레이','','quiet','drama','night'),M('캐모마일','','quiet','chill','night'),M('캔디소다팝 슬러시','','comedy','spont','hot'),M('블루레몬아이스티','','water','thrill','fantasy')]
+};
 const ACTS=[M('공원·강변 산책','손잡고 천천히 걸으며 수다','outdoor','chill','green','night','quiet'),M('방탈출 카페','둘이 힘을 합쳐 60분 안에 탈출','indoor','active','thrill','plan'),M('코인노래방','서로의 18번으로 듀엣 도전','indoor','active','spont','comedy','night'),M('보드게임 카페','승부욕 폭발, 웃음 보장','indoor','chill','comedy'),M('전시회·팝업스토어','요즘 뜨는 전시에서 사진 남기기','indoor','photo','hot','plan','day'),M('오락실 & 볼링','인형뽑기 하나는 꼭 뽑아 오기','indoor','active','spont','hot','comedy'),M('바다·호숫가 드라이브','창문 열고 좋아하는 노래 틀기','outdoor','water','chill','night'),M('둘레길 걷기','가볍게 걷고 경치 좋은 곳에서 쉬기','outdoor','active','green','day'),M('네컷 사진 & 소품샵 투어','오늘 기념사진 한 장 남기기','photo','hot','spont','indoor'),M('야경 보이는 루프탑 카페','반짝이는 야경 보며 하루 마무리','night','photo','quiet','romance'),M('커플 공방 원데이 클래스','반지나 향수를 같이 만들기','indoor','plan','romance','quiet'),M('야시장·먹자골목 탐방','눈에 띄는 대로 하나씩 맛보기','outdoor','night','hot','spont'),M('클라이밍 체험','서로 응원하며 한 코스 완등','indoor','active','thrill'),M('조용한 북카페','각자 책 한 권, 가끔 눈 맞춤','indoor','quiet','chill','daily')];
 const GENRES={romance:['로맨스·순정 만화','로맨틱 코미디 영화'],thrill:['스릴러·추리 만화','반전 있는 스릴러 영화'],comedy:['개그·일상툰','웃음 터지는 코미디'],drama:['감동 휴먼 드라마 만화','눈물 쏙 감동 영화'],fantasy:['판타지·무협 만화','스케일 큰 판타지·액션'],daily:['현실 공감 연애툰','잔잔한 일상 드라마']};
 const LABEL={spicy:'매운맛',mild:'순한맛',soup:'국물',crispy:'바삭함',meat:'고기',sea:'해산물',korean:'한식',western:'양식',chinese:'중식',sweet:'달달함'};
-const MISSIONS=['오늘 코스 중 한 곳에서 커플 셀카 한 장 찍기','서로의 첫인상을 한 문장으로 말해 주기','다음 데이트 날짜를 지금 같이 정하기','요즘 고마웠던 일 하나씩 말해 주기','오늘 저녁은 서로 상대 메뉴를 골라 주기','오늘 찍은 사진 중 베스트 컷 하나 같이 고르기'];
+const MISSIONS=['오늘 코스 중 한 곳에서 커플 셀카 한 장 찍기','서로의 첫인상을 한 문장으로 말해 주기','다음 데이트 날짜를 지금 같이 정하기','요즘 고마웠던 일 하나씩 말해 주기','벌툰 메뉴판에서 서로 상대 메뉴를 골라 주기','오늘 찍은 사진 중 베스트 컷 하나 같이 고르기'];
 const TIERS=[[95,'소울메이트','말 안 해도 같은 걸 고르는 사이. 오늘 메뉴 고민은 1초면 끝나겠어요.'],[85,'찰떡궁합','취향이 거의 꼭 맞아요. 몇 개 다른 답이 오히려 재밌는 대화거리!'],[70,'티키타카 커플','통하는 건 확실하게, 다른 건 재밌게. 균형이 좋은 사이예요.'],[55,'밀당 커플','서로 다른 선택이 많아 알아 가는 재미가 큰 사이예요.'],[0,'반전 매력 커플','정반대라 더 끌리는 사이! 서로의 세계를 넓혀 주는 조합이에요.']];
 
 const $=s=>document.querySelector(s);
@@ -353,26 +358,30 @@ function result(){
 }
 
 function tally(){const t={};S.ans.forEach((a,k)=>{const x=qOf(S.qs[k]);a.forEach(o=>(o?x.b:x.a).g.forEach(g=>t[g]=(t[g]||0)+1))});return t}
+function tally1(p){const t={};S.ans.forEach((a,k)=>{const x=qOf(S.qs[k]);(a[p]?x.b:x.a).g.forEach(g=>t[g]=(t[g]||0)+1)});return t}
 function best(list,t,n,skip=[]){return list.filter(i=>!skip.includes(i)).map(i=>({i,s:i.g.reduce((s,g)=>s+(t[g]||0),0)+Math.random()*1.5})).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.i)}
 function renderRec(){
   const t=tally();
-  const [m1,m2,m3]=best(MENUS,t,3);
-  let [a1,a2]=best(ACTS,t,2);
-  if(a1.g.includes('night')&&!a2.g.includes('night'))[a1,a2]=[a2,a1];
+  const [m1,m2,m3]=best(BT.meal,t,3);
+  const side=best(BT.side,t,1)[0];
+  /* 음료는 각자 고른 답으로 한 잔씩, 둘이 겹치지 않게 */
+  const d1=best(BT.drink,tally1(0),1)[0],d2=best(BT.drink,tally1(1),1,[d1])[0];
+  let [a1,a2,a3]=best(ACTS,t,3);
+  const nightLast=[a1,a2,a3].sort((x,y)=>x.g.includes('night')-y.g.includes('night'));[a1,a2,a3]=nightLast;
   const gk=Object.keys(GENRES).map(k=>[k,(t[k]||0)+Math.random()*.9]).sort((a,b)=>b[1]-a[1])[0][0],G=GENRES[gk];
-  const snack=best(STORE.snacks.map(([n,g])=>({n,g})),t,1)[0];
   $('#rh').innerHTML=pairHTML()+'에게 딱 맞는 오늘';
-  const stops=[['지금',`${STORE.name} ${STORE.room}`,`${G[0]} 몇 권 보고 ${G[1]} 한 편`],['다음',a1.n,a1.d],['저녁',m1.n,m1.d],['마무리',a2.n,a2.d]];
+  const stops=[['지금',`${STORE.name} ${STORE.room}`,`${m1.n} 먹으며 ${G[0]} 몇 권, ${G[1]} 한 편`],['다음',a1.n,a1.d],['그다음',a2.n,a2.d],['마무리',a3.n,a3.d]];
   $('#course').innerHTML=stops.map(s=>`<li><span class="t">${esc(s[0])}</span><div><b>${esc(s[1])}</b><small>${esc(s[2])}</small></div></li>`).join('');
-  $('#m1').textContent=m1.n;$('#m1d').textContent=m1.d+((t.sweet||0)>=2?' · 디저트는 달달한 케이크 카페로':'');
+  $('#m1').textContent=m1.n;$('#m1d').textContent=`${m1.d} · 곁들이면 좋은 메뉴: ${side.n}`;
   const why=m1.g.filter(g=>LABEL[g]&&t[g]).sort((a,b)=>t[b]-t[a]).slice(0,3).map(g=>LABEL[g]);
   $('#mwhy').textContent=why.length?`둘의 선택에서 많이 나온 취향: ${why.join(' · ')}`:'둘 다 새로운 맛에 도전해 보기 좋은 메뉴';
   $('#malt').textContent=`이것도 좋아요: ${m2.n}, ${m3.n}`;
-  $('#here').innerHTML=[['만화',G[0]],['넷플릭스',G[1]],['같이 먹을 간식',snack.n]].map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+  const drink=`${S.n1} ${d1.n} · ${S.n2} ${d2.n}`;
+  $('#here').innerHTML=[['만화',G[0]],['넷플릭스',G[1]],['곁들일 메뉴',side.n],['각자 음료',drink]].map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
   const diff=S.ans.map((a,k)=>[a,qOf(S.qs[k])]).filter(([a])=>a[0]!==a[1]);
   $('#talk').innerHTML=diff.length?shuffle(diff).slice(0,3).map(([a,x])=>`<li>${esc(S.n1)}님은 <b>${esc((a[0]?x.b:x.a).t)}</b>, ${esc(S.n2)}님은 <b>${esc((a[1]?x.b:x.a).t)}</b>. 왜 그걸 골랐는지 이야기해 보세요.</li>`).join(''):'<li>모든 질문에서 같은 답! 오늘은 서로 칭찬 한 가지씩 해 주세요.</li>';
   $('#mission').textContent='오늘의 커플 미션: '+MISSIONS[Math.floor(Math.random()*MISSIONS.length)];
-  lastRec={course:stops,menu:m1.n,menuD:$('#m1d').textContent,alt:[m2.n,m3.n],comic:G[0],ott:G[1],snack:snack.n,
+  lastRec={course:stops,menu:m1.n,menuD:$('#m1d').textContent,alt:[m2.n,m3.n],comic:G[0],ott:G[1],snack:side.n,drink,
     talk:[...$('#talk').querySelectorAll('li')].map(li=>li.textContent),mission:$('#mission').textContent};
   pub();
 }

@@ -139,7 +139,7 @@ label{display:block;color:var(--c);margin-bottom:8px}
   <section class="scr" id="v-rec">
     <h1 class="big">오늘의 추천</h1>
     <p class="mute" id="rSum"></p>
-    <div class="card"><h3>오늘 저녁 메뉴</h3><p class="big" style="font-family:Jua,sans-serif;font-size:30px;margin:0" id="menu"></p><p class="mute" id="menuD"></p><p class="mute" id="alt"></p></div>
+    <div class="card"><h3>벌툰에서 같이 먹을 메뉴</h3><p class="big" style="font-family:Jua,sans-serif;font-size:30px;margin:0" id="menu"></p><p class="mute" id="menuD"></p><p class="mute" id="alt"></p></div>
     <div class="card"><h3>데이트 코스</h3><ol class="tl" id="course"></ol></div>
     <div class="card"><h3>지금, 벌툰에서</h3><dl class="kv" id="here"></dl></div>
     <div class="card"><h3>오늘의 대화 주제</h3><ul id="talk"></ul><p style="margin:12px 0 0;font-family:Jua,sans-serif" id="mission"></p></div>
@@ -215,7 +215,7 @@ function render(){
     const c=$('#course');c.textContent='';
     x.course.forEach(s=>{const li=document.createElement('li'),t=document.createElement('span'),d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');t.className='t';t.textContent=s[0];b.textContent=s[1];sm.textContent=s[2];d.append(b,sm);li.append(t,d);c.append(li)});
     const h=$('#here');h.textContent='';
-    [['만화',x.comic],['넷플릭스',x.ott],['같이 먹을 간식',x.snack]].forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;h.append(dt,dd)});
+    [['만화',x.comic],['넷플릭스',x.ott],['곁들일 메뉴',x.snack],['각자 음료',x.drink]].filter(r=>r[1]).forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;h.append(dt,dd)});
     const tk=$('#talk');tk.textContent='';x.talk.forEach(s=>{const li=document.createElement('li');li.textContent=s;tk.append(li)});
     $('#mission').textContent=x.mission;
     view('rec');return;
